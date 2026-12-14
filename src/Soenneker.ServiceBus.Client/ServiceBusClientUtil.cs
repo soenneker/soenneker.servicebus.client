@@ -22,7 +22,8 @@ public sealed class ServiceBusClientUtil : IServiceBusClientUtil
         _serviceBusConnString = config.GetStringStrict("Azure:ServiceBus:ConnectionString");
 
         // No closure: method group
-        _client = new AsyncSingleton<ServiceBusClient>(CreateClient);
+        _client = new AsyncSingleton<ServiceBusClient>(this,
+            static (state, token) => ((ServiceBusClientUtil)state).CreateClient(token));
     }
 
     private ValueTask<ServiceBusClient> CreateClient(CancellationToken token)
